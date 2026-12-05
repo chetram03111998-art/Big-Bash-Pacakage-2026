@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<style>
+body{font-family:Arial;background:#101827;color:white;padding:20px}
+.box{max-width:500px;margin:auto;background:#1e293b;padding:20px;border-radius:12px}
+input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:0;border-radius:7px}
+button{background:#16a34a;color:white;font-weight:bold}
+h2{text-align:center}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Admin Panel</h2>
+<div id="login">
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+<div id="panel" hidden>
+<h3>Add Package</h3>
+<input id="name" placeholder="Package Name">
+<input id="price" type="number" placeholder="Package Price">
+<button onclick="addPackage()">Add Package</button>
+<h3>Packages</h3>
+<div id="packages"></div>
+<button onclick="logout()">Logout</button>
+</div>
+<p id="message"></p>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut }
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc }
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+// Firebase configuration yahan bharna hai
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+window.login=async()=>{
+try{
+await signInWithEmailAndPassword(auth,email.value,password.value);
+loginDiv();
+await loadPackages();
+}catch(e){message.textContent=e.message;}
+};
+
+function loginDiv(){
+document.getElementById("login").hidden=true;
+document.getElementById("panel").hidden=false;
+}
+
+window.addPackage=async()=>{
+try{
+if(!name.value.trim() || Number(price.value)<=0) throw Error("Enter valid package details");
+await addDoc(collection(db,"packages"),{
+name:name.value.trim(),
+price:Number(price.value)
+});
+name.value="";price.value="";
+await loadPackages();
+}catch(e){message.textContent=e.message;}
+};
+
+async function loadPackages(){
+const result=await getDocs(collection(db,"packages"));
+packages.innerHTML="";
+result.forEach(item=>{
+const data=item.data();
+const div=document.createElement("div");
+div.textContent=data.name+" - ₹"+data.price+" ";
+const btn=document.createElement("button");
+btn.textContent="Delete";
+btn.onclick=async()=>{
+if(confirm("Delete this package?")){
+await deleteDoc(doc(db,"packages",item.id));
+await loadPackages();
+}
+};
+div.appendChild(btn);
+packages.appendChild(div);
+});
+}
+
+window.logout=async()=>{
+await signOut(auth);
+location.reload();
+};
+</script>
+</body>
+</html>
