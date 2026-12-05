@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIG BASH PACKAGE 2026</title>
+<style>
+body{background:#101c30;color:white;font-family:Arial;text-align:center;padding:20px}
+h1{color:gold}
+.package{background:#203957;padding:20px;margin:15px;border-radius:12px}
+button{background:gold;padding:12px 25px;border:0;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>BIG BASH PACKAGE 2026</h1>
+<h3>Cricket Fan Club Membership</h3>
+<div id="packages"></div>
+<script>
+[100,200,500,1000].forEach(amount=>{
+document.getElementById('packages').innerHTML+=
+`<div class="package">
+<h2>₹${amount}</h2>
+<button onclick="alert('Selected ₹${amount} membership')">Select Package</button>
+</div>`;
+});
+</script>
+</body>
+</html>
